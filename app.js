@@ -1,7 +1,7 @@
 const express = require('express');
 const app = express();
 const port = 3000;
-
+let { tasks } = require('./task.json');
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -12,25 +12,25 @@ app.listen(port, (err) => {
     console.log(`Server is listening on ${port}`);
 });
 
-let tasks=[{
-  "id": 1,
-  "title": "Create a new project",
-  "description": "Create a new project using Magic",
-  "completed": false
-},
-{
-  "id": 2,
-  "title": "Ride Cycle",
-  "description": "Riding cycle daily",
-  "completed": false
-},
-{
-  "id": 3,
-  "title": "Go to Gym",
-  "description": "Reminder to go to Gym",
-  "completed": true
-}
-]
+// let tasks=[{
+//   "id": 1,
+//   "title": "Create a new project",
+//   "description": "Create a new project using Magic",
+//   "completed": false
+// },
+// {
+//   "id": 2,
+//   "title": "Ride Cycle",
+//   "description": "Riding cycle daily",
+//   "completed": false
+// },
+// {
+//   "id": 3,
+//   "title": "Go to Gym",
+//   "description": "Reminder to go to Gym",
+//   "completed": true
+// }
+// ]
 
 app.get("/tasks",(req,res)=>{
     res.status(200).send(tasks)
@@ -46,7 +46,7 @@ app.get("/tasks/:id",(req,res)=>{
 })
 
 app.post("/tasks",(req,res)=>{
-    if(!req.body.title ||  !req.body.description || !req.body.completed ){
+    if(!req.body.title ||  !req.body.description ){
         return res.status(400).send("Please provide all required deatils")
     }else if(typeof  req.body.completed != "boolean"){
         return res.status(400).send("Please provide boolean for Completed field")
@@ -68,6 +68,9 @@ app.put("/tasks/:id",(req,res)=>{
     console.log(index)
     if(index<0){
         return res.status(404).send("Task not found")
+    }
+    if(typeof  req.body.completed != "boolean"){
+        return res.status(400).send("Please provide boolean for Completed field")
     }
     tasks[index]={...tasks[index],...req.body}
     res.status(200).send(tasks[index])
